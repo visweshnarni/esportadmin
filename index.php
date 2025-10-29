@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spotwon - Dominate the Competition</title>
+    <title>EsportAdmin - Manage. Organize. Dominate.</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,8 +12,8 @@
     <style>
         :root {
             --bg-dark: #0D0D1A;
-            --primary: #00F2FE;
-            --secondary: #A435F0;
+            --primary: #00FF85;
+            --secondary: #00BFFF;
             --border-color: rgba(255, 255, 255, 0.1);
         }
 
@@ -25,11 +25,51 @@
             color: #E0E0E0;
         }
         
+        /* MODIFIED: Updated Hero BG structure for new animations */
         .hero-bg {
-            background-image: linear-gradient(rgba(13, 13, 26, 0.9), var(--bg-dark)), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=2070&auto=format&fit=crop');
+            background-color: var(--bg-dark); /* Fallback color */
+        }
+        .hero-bg::before { /* Gradient Overlay */
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: linear-gradient(rgba(13, 13, 26, 0.9), var(--bg-dark));
+            z-index: 1;
+        }
+        .hero-bg::after { /* Animated Background Image */
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=2070&auto=format&fit=crop');
             background-size: cover;
             background-position: center;
-            background-attachment: fixed;
+            animation: zoom-pan 25s linear infinite alternate;
+            z-index: 0;
+        }
+        @keyframes zoom-pan {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        /* NEW: Particle styles */
+        #hero-particles {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; z-index: 2;
+        }
+        #hero-particles span {
+            position: absolute; bottom: -50px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 4px var(--primary), 0 0 8px var(--primary);
+            animation: particle-rise 15s linear infinite;
+        }
+        @keyframes particle-rise {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            10%, 90% { opacity: 0.4; }
+            100% { transform: translateY(-120vh) translateX(10vw); opacity: 0; }
+        }
+        
+        #hero-content {
+            transition: transform 0.2s ease-out; /* For smooth parallax */
         }
 
         h1, h2, h3, h4, h5, h6 { font-family: 'Exo 2', sans-serif; }
@@ -56,35 +96,17 @@
             background-size: 200% auto;
             border: none;
         }
-        .hero-btn .btn-text {
-            position: relative;
-            transition: transform 0.4s ease-out;
-        }
-        .hero-btn .btn-icon {
-            position: absolute;
-            left: -40px;
-            top: 50%;
-            transform: translateY(-50%);
-            transition: left 0.4s ease-out;
-            opacity: 0.8;
-        }
         .hero-btn:hover {
-            background-position: right center; /* Change gradient direction */
+            background-position: right center;
             transform: scale(1.05);
-        }
-        .hero-btn:hover .btn-text {
-            transform: translateX(14px); /* Make space for icon */
-        }
-        .hero-btn:hover .btn-icon {
-            left: 20px; /* Slide icon in */
         }
 
         .btn-primary {
-            background-image: linear-gradient(to right, #00F2FE 0%, #4facfe 51%, #00F2FE 100%);
+            background-image: linear-gradient(to right, #00FF85 0%, #00C96E 51%, #00FF85 100%);
             color: black;
         }
         .btn-primary:hover {
-            box-shadow: 0 0 25px rgba(0, 242, 254, 0.6);
+            box-shadow: 0 0 25px rgba(0, 255, 133, 0.6);
         }
         .btn-secondary {
             background-image: linear-gradient(to right, #6b7280 0%, #4b5563 51%, #6b7280 100%);
@@ -105,15 +127,26 @@
         .btn-glow span { position: relative; z-index: 2; }
         @keyframes rotate { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
 
-        .feature-card {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
-            border: 1px solid var(--border-color); position: relative;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        .feature-card, .info-card {
+            position: relative; overflow: hidden;
+            background: linear-gradient(145deg, rgba(30, 30, 48, 0.9), rgba(18, 18, 32, 0.9));
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
         }
-        .feature-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 0 25px rgba(0, 242, 254, 0.3);
-            border-color: var(--primary);
+        .feature-card::before, .info-card::before {
+            content: ''; position: absolute; top: 50%; left: 50%; width: 150%;
+            padding-bottom: 150%;
+            background: conic-gradient(transparent, rgba(255, 255, 255, 0.05), transparent 15%);
+            animation: rotateGlow 8s linear infinite;
+            z-index: 1;
+        }
+        .feature-card:hover, .info-card:hover { transform: translateY(-10px); }
+        .feature-card:hover { border-color: var(--primary); box-shadow: 0 0 25px rgba(0, 255, 133, 0.3); }
+        .info-card:hover { border-color: var(--secondary); box-shadow: 0 0 25px rgba(0, 191, 255, 0.3); }
+        .feature-card > *, .info-card > * { position: relative; z-index: 2; }
+        @keyframes rotateGlow {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
         }
 
         .modal-content {
@@ -126,7 +159,7 @@
         }
         .modal-input:focus {
             outline: none; border-color: var(--primary);
-            box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+            box-shadow: 0 0 10px rgba(0, 255, 133, 0.5);
         }
 
         .reveal-on-scroll {
@@ -140,12 +173,12 @@
             animation: pulse 2s infinite;
         }
         @keyframes pulse {
-            0% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0.7); }
-            70% { box-shadow: 0 0 0 15px rgba(0, 242, 254, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(0, 242, 254, 0); }
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 133, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 255, 133, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 133, 0); }
         }
         
-         .success-popup {
+        .success-popup {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
             background: linear-gradient(90deg, #10b981, #12d492);
             color: white; padding: 16px 30px; border-radius: 8px;
@@ -156,54 +189,156 @@
         }
         @keyframes slideDown { from { top: -100px; opacity: 0; } to { top: 20px; opacity: 1; } }
 
+        .process-step-circle {
+            background-color: #1A1A2E; border: 2px solid var(--border-color);
+            color: #888; transition: all 0.3s ease;
+        }
+        .process-step.active .process-step-circle {
+            background-color: var(--primary); border-color: var(--primary);
+            color: #0D0D1A; transform: scale(1.1);
+            animation: pulseIcon 2.5s infinite;
+        }
+        @keyframes pulseIcon {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 133, 0.6); }
+            70% { box-shadow: 0 0 0 12px rgba(0, 255, 133, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 133, 0); }
+        }
+        .process-line-progress {
+            width: 0;
+            background-image: linear-gradient(90deg, var(--primary), #9cffce, var(--primary));
+            background-size: 200% 100%;
+            animation: energyFlow 2s linear infinite;
+            transition: width 1s linear;
+        }
+        @keyframes energyFlow {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .process-line-progress.active { width: 100%; }
+        .process-card-content {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0));
+            border: 1px solid var(--border-color); opacity: 0.6; transform: scale(0.95);
+            transition: all 0.4s ease;
+        }
+        .process-card.active .process-card-content {
+            opacity: 1; transform: scale(1); border-color: var(--primary);
+            box-shadow: 0 0 25px rgba(0, 255, 133, 0.3);
+        }
     </style>
 </head>
 <body class="overflow-x-hidden">
 
     <header class="glass-header sticky top-0 z-40">
-        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <a href="#" class="flex items-center gap-3">
-                <i class="fas fa-gamepad text-3xl" style="color: var(--primary);"></i>
-                <h1 class="text-2xl font-bold text-white tracking-wider">Spotwon</h1>
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <a href="#">
+                <img src="uploads/logos/logo.png" alt="eSportAdmin Logo" class="h-12">
             </a>
             <div class="hidden md:flex items-center space-x-8 text-gray-300">
-                <a href="#features" class="hover:text-cyan-300 transition-colors">Features</a>
-                <a href="#about" class="hover:text-cyan-300 transition-colors">About</a>
-                <a href="#" class="hover:text-cyan-300 transition-colors">Tournaments</a>
+                <a href="#features" class="hover:text-green-400 transition-colors">Features</a>
+                <a href="#about-esportadmin" class="hover:text-green-400 transition-colors">About</a>
+                <a href="#process" class="hover:text-green-400 transition-colors">How It Works</a>
             </div>
-            <a href="#" id="openLoginChoiceModal" class="font-medium px-5 py-2 rounded-lg border border-cyan-400 text-cyan-400 hover:bg-cyan-400 hover:text-black transition-all">Login</a>
+            <a href="#" id="openLoginChoiceModal" class="font-medium px-5 py-2 rounded-lg border border-green-400 text-green-400 hover:bg-green-400 hover:text-black transition-all">Login</a>
         </nav>
     </header>
 
     <main>
-        <section class="hero-bg relative min-h-screen flex items-center overflow-hidden">
-            <div class="container mx-auto px-6 sm:px-10 md:px-12 py-24 grid grid-cols-1 md:grid-cols-2 gap-12 items-center z-20">
-                <div class="text-center md:text-left">
-                    <h2 id="hero-title" class="text-2xl sm:text-5xl lg:text-[4.8rem] xl:text-[5.5rem] font-extrabold leading-tight text-white animated-title">
-                    </h2>
-                    <p class="mt-4 text-lg text-gray-300 max-w-sm sm:max-w-lg md:max-w-xl mx-auto md:mx-0 reveal-on-scroll">Host, manage, and compete in esports tournaments with ease. Join a thriving community of players and organizers.</p>
-                    <div class="mt-10 flex justify-center md:justify-start gap-4 flex-wrap reveal-on-scroll">
-                        <a href="player-register.php" class="hero-btn btn-primary font-bold py-3 px-8 rounded-lg text-lg inline-flex items-center justify-center w-60">
-                            <i class="fas fa-gamepad btn-icon"></i>
-                            <span class="btn-text">Join as a Player</span>
-                        </a>
-                        <a href="organizer-register.php" class="hero-btn btn-secondary font-bold py-3 px-8 rounded-lg text-lg inline-flex items-center justify-center w-60">
-                             <i class="fas fa-sitemap btn-icon"></i>
-                            <span class="btn-text">Organize as a Club</span>
-                        </a>
-                    </div>
+        <section class="hero-bg relative min-h-screen flex items-center justify-center overflow-hidden">
+            <div id="hero-particles"></div>
+            <div id="hero-content" class="container mx-auto px-6 text-center z-10">
+                <h2 id="hero-title" class="text-4xl sm:text-6xl lg:text-7xl font-extrabold leading-tight text-white animated-title"></h2>
+                <p class="mt-4 text-lg text-gray-300 max-w-3xl mx-auto reveal-on-scroll">EsportAdmin by Spotwon: the ultimate platform to manage, monitor, and master your eSports tournaments with ease.</p>
+                <div class="mt-10 flex justify-center gap-4 flex-wrap reveal-on-scroll">
+                    <a href="organizer-register.php" class="hero-btn btn-primary font-bold py-3 px-8 rounded-lg text-lg inline-flex items-center justify-center w-52">
+                        Get Started
+                    </a>
+                    <a href="#" class="hero-btn btn-secondary font-bold py-3 px-8 rounded-lg text-lg inline-flex items-center justify-center w-52">
+                        View Demo
+                    </a>
                 </div>
+            </div>
+        </section>
 
-                <div class="hidden md:flex justify-center reveal-on-scroll" style="transition-delay: 200ms;">
-                    <div class="p-1 rounded-xl bg-gradient-to-br from-cyan-400 to-purple-600 transform -rotate-3 hover:rotate-0 hover:scale-105 transition-transform duration-500 w-full max-w-md">
-                        <div class="bg-gray-900 bg-opacity-80 backdrop-blur-sm rounded-lg shadow-2xl overflow-hidden">
-                            <img src="https://static.toiimg.com/thumb/msid-121630185,imgsize-1592288,width-400,resizemode-4/Apex-Legends-June-update-brings-no-new-content-but-improves-characters-here-are-all-the-details.jpg" alt="Featured Game" class="w-full h-56 object-cover">
-                            <div class="p-6">
-                                <h4 class="text-2xl font-bold text-white">Featured Tournament</h4>
-                                <p class="text-cyan-300 font-semibold mt-1">Apex Legends - Season Finals</p>
-                                <div class="mt-4 flex justify-between items-center">
-                                    <span class="text-gray-400">Prize Pool: <strong class="text-white">$5,000</strong></span>
-                                    <a href="#" class="text-sm font-bold text-black bg-cyan-400 px-4 py-2 rounded-md hover:bg-cyan-300 transition">View Details</a>
+        <section id="features" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16 reveal-on-scroll">
+                    <h3 class="text-4xl font-bold text-white">Everything You Need to Run a Tournament <span class="text-[color:var(--primary)]">Like a Pro</span></h3>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    
+                    <div class="feature-card rounded-lg reveal-on-scroll group">
+                        <img src="https://cdn.dribbble.com/userupload/36923319/file/original-98c873ba3b0abc6755e9525c9410b014.png?format=webp&resize=400x300&vertical=center" alt="Tournament Creation" class="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105">
+                        <div class="p-6">
+                            <div class="flex items-start gap-4">
+                                <i class="fas fa-tasks text-3xl mt-1" style="color:var(--primary);"></i>
+                                <div>
+                                    <h4 class="font-bold text-xl text-white">Tournament Creation</h4>
+                                    <p class="text-gray-400 mt-1 text-sm">Set up tournaments in minutes with custom rules, formats, and registration types.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="feature-card rounded-lg reveal-on-scroll group" style="transition-delay: 100ms;">
+                        <img src="https://cdn.dribbble.com/userupload/36923319/file/original-98c873ba3b0abc6755e9525c9410b014.png?format=webp&resize=400x300&vertical=center" alt="Team & Player Management" class="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105">
+                        <div class="p-6">
+                            <div class="flex items-start gap-4">
+                                <i class="fas fa-users-cog text-3xl mt-1" style="color:var(--primary);"></i>
+                                <div>
+                                    <h4 class="font-bold text-xl text-white">Team & Player Management</h4>
+                                    <p class="text-gray-400 mt-1 text-sm">Track teams, players, and standings automatically in one centralized dashboard.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-card rounded-lg reveal-on-scroll group" style="transition-delay: 200ms;">
+                        <img src="https://cdn.dribbble.com/userupload/36923319/file/original-98c873ba3b0abc6755e9525c9410b014.png?format=webp&resize=400x300&vertical=center" alt="Live Scoreboard" class="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105">
+                        <div class="p-6">
+                            <div class="flex items-start gap-4">
+                                <i class="fas fa-clipboard-list text-3xl mt-1" style="color:var(--primary);"></i>
+                                <div>
+                                    <h4 class="font-bold text-xl text-white">Live Scoreboard</h4>
+                                    <p class="text-gray-400 mt-1 text-sm">Display real-time match updates, results, and dynamic leaderboards for viewers.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-card rounded-lg reveal-on-scroll group" style="transition-delay: 300ms;">
+                        <img src="https://cdn.dribbble.com/userupload/36923319/file/original-98c873ba3b0abc6755e9525c9410b014.png?format=webp&resize=400x300&vertical=center" alt="Automated Scheduling" class="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105">
+                        <div class="p-6">
+                            <div class="flex items-start gap-4">
+                                <i class="fas fa-calendar-alt text-3xl mt-1" style="color:var(--primary);"></i>
+                                <div>
+                                    <h4 class="font-bold text-xl text-white">Automated Scheduling</h4>
+                                    <p class="text-gray-400 mt-1 text-sm">Generate match fixtures and tournament brackets effortlessly, saving you hours.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-card rounded-lg reveal-on-scroll group" style="transition-delay: 400ms;">
+                        <img src="https://cdn.dribbble.com/userupload/36923319/file/original-98c873ba3b0abc6755e9525c9410b014.png?format=webp&resize=400x300&vertical=center" alt="Communication Hub" class="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105">
+                        <div class="p-6">
+                            <div class="flex items-start gap-4">
+                                <i class="fas fa-comments text-3xl mt-1" style="color:var(--primary);"></i>
+                                <div>
+                                    <h4 class="font-bold text-xl text-white">Communication Hub</h4>
+                                    <p class="text-gray-400 mt-1 text-sm">Use built-in chat and announcements to keep teams and admins informed.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="feature-card rounded-lg reveal-on-scroll group" style="transition-delay: 500ms;">
+                        <img src="https://cdn.dribbble.com/userupload/36923319/file/original-98c873ba3b0abc6755e9525c9410b014.png?format=webp&resize=400x300&vertical=center" alt="Secure Admin Controls" class="w-full h-40 object-cover transition-transform duration-300 group-hover:scale-105">
+                        <div class="p-6">
+                            <div class="flex items-start gap-4">
+                                <i class="fas fa-user-shield text-3xl mt-1" style="color:var(--primary);"></i>
+                                <div>
+                                    <h4 class="font-bold text-xl text-white">Secure Admin Controls</h4>
+                                    <p class="text-gray-400 mt-1 text-sm">Manage access levels, user permissions, and generate reports securely.</p>
                                 </div>
                             </div>
                         </div>
@@ -212,90 +347,100 @@
             </div>
         </section>
 
-        <section id="features" class="py-20">
+        <section id="about-esportadmin" class="py-20 bg-black bg-opacity-20">
+            <div class="container mx-auto px-6 text-center reveal-on-scroll">
+                <h2 class="text-4xl font-bold text-white mb-4">About <span class="text-[color:var(--primary)]">EsportAdmin</span></h2>
+                <div class="max-w-3xl mx-auto text-lg text-gray-300 space-y-4 leading-relaxed">
+                    <p>EsportAdmin by Spotwon is designed to simplify tournament management for gaming communities, colleges, and eSports organizations. From registrations to results everything happens in one place.</p>
+                    <p class="font-semibold text-white">Built by gamers, for gamers—so you can focus on the competition, not the chaos.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="process" class="py-20">
             <div class="container mx-auto px-6">
                 <div class="text-center mb-16 reveal-on-scroll">
-                    <h3 class="text-4xl font-bold text-white">For The <span style="color:var(--primary);">Players</span></h3>
-                    <p class="text-gray-400 mt-2 max-w-xl mx-auto">Everything you need to showcase your skills and win big.</p>
+                    <h3 class="text-4xl font-bold text-white">How It Works in <span class="text-[color:var(--primary)]">3 Simple Steps</span></h3>
                 </div>
-                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                    <div class="feature-card p-8 rounded-lg text-center reveal-on-scroll">
-                        <i class="fas fa-trophy text-5xl mb-4" style="color:var(--primary);"></i>
-                        <h4 class="font-bold text-xl text-white">Find Tournaments</h4>
-                        <p class="text-gray-400 mt-2">Discover and join tournaments for your favorite games.</p>
-                    </div>
-                    <div class="feature-card p-8 rounded-lg text-center reveal-on-scroll" style="transition-delay: 100ms;">
-                        <i class="fas fa-user-circle text-5xl mb-4" style="color:var(--primary);"></i>
-                        <h4 class="font-bold text-xl text-white">Build Your Profile</h4>
-                        <p class="text-gray-400 mt-2">Create a unique player profile and track your stats.</p>
-                    </div>
-                    <div class="feature-card p-8 rounded-lg text-center reveal-on-scroll" style="transition-delay: 200ms;">
-                        <i class="fas fa-sitemap text-5xl mb-4" style="color:var(--primary);"></i>
-                        <h4 class="font-bold text-xl text-white">Team Up</h4>
-                        <p class="text-gray-400 mt-2">Form teams with friends and conquer the competition.</p>
-                    </div>
-                    <div class="feature-card p-8 rounded-lg text-center reveal-on-scroll" style="transition-delay: 300ms;">
-                        <i class="fas fa-gift text-5xl mb-4" style="color:var(--primary);"></i>
-                        <h4 class="font-bold text-xl text-white">Win Prizes</h4>
-                        <p class="text-gray-400 mt-2">Compete for prize pools, badges, and glory.</p>
-                    </div>
+                <div class="max-w-2xl mx-auto mb-12 px-4">
+                    <div id="process-steps-container" class="flex items-start"></div>
                 </div>
+                <div id="process-cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto"></div>
+            </div>
+        </section>
 
-                <div class="text-center my-16 pt-10 reveal-on-scroll">
-                    <h3 class="text-4xl font-bold text-white">For The <span style="color:var(--secondary);">Organizers</span></h3>
-                    <p class="text-gray-400 mt-2 max-w-xl mx-auto">Powerful tools to manage your esports club and events effortlessly.</p>
+        <section id="dashboard-preview" class="py-20 bg-black bg-opacity-20">
+            <div class="container mx-auto px-6 text-center reveal-on-scroll">
+                 <h3 class="text-4xl font-bold text-white">An Intuitive, Powerful Dashboard</h3>
+                 <p class="text-gray-400 mt-2 max-w-2xl mx-auto">A sleek, responsive dashboard that keeps every detail at your fingertips.</p>
+                 <div class="mt-10 p-1 rounded-xl bg-gradient-to-br from-green-400 to-blue-500 inline-block">
+                     <img src="https://img.freepik.com/free-photo/high-angle-gaming-setup-with-computer_23-2149829138.jpg" alt="Dashboard Preview" class="rounded-lg shadow-2xl max-w-4xl w-full">
+                 </div>
+            </div>
+        </section>
+
+        <section id="why-choose-us" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-16 reveal-on-scroll">
+                    <h3 class="text-4xl font-bold text-white">Why Choose <span class="text-[color:var(--primary)]">EsportAdmin?</span></h3>
                 </div>
-                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-                     <div class="feature-card p-8 rounded-lg text-center reveal-on-scroll">
-                        <i class="fas fa-cogs text-5xl mb-4" style="color:var(--secondary);"></i>
-                        <h4 class="font-bold text-xl text-white">Easy Management</h4>
-                        <p class="text-gray-400 mt-2">Create and manage matches with an intuitive dashboard.</p>
+                 <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="info-card p-8 rounded-lg text-center reveal-on-scroll">
+                        <i class="fas fa-mouse-pointer text-5xl mb-4" style="color:var(--secondary);"></i>
+                        <h4 class="font-bold text-xl text-white">Easy-to-Use Interface</h4>
+                        <p class="text-gray-400 mt-2">An intuitive platform that requires no coding or technical expertise.</p>
                     </div>
-                    <div class="feature-card p-8 rounded-lg text-center reveal-on-scroll" style="transition-delay: 100ms;">
-                        <i class="fas fa-project-diagram text-5xl mb-4" style="color:var(--secondary);"></i>
-                        <h4 class="font-bold text-xl text-white">Auto Brackets</h4>
-                        <p class="text-gray-400 mt-2">Automatically generate and update tournament brackets.</p>
+                    <div class="info-card p-8 rounded-lg text-center reveal-on-scroll" style="transition-delay: 100ms;">
+                        <i class="fas fa-rocket text-5xl mb-4" style="color:var(--secondary);"></i>
+                        <h4 class="font-bold text-xl text-white">Fast and Scalable</h4>
+                        <p class="text-gray-400 mt-2">Built for both small community tournaments and large-scale eSports events.</p>
                     </div>
-                     <div class="feature-card p-8 rounded-lg text-center reveal-on-scroll" style="transition-delay: 200ms;">
+                    <div class="info-card p-8 rounded-lg text-center reveal-on-scroll" style="transition-delay: 200ms;">
+                        <i class="fas fa-shield-alt text-5xl mb-4" style="color:var(--secondary);"></i>
+                        <h4 class="font-bold text-xl text-white">Secure and Reliable</h4>
+                        <p class="text-gray-400 mt-2">Backed by Spotwon's robust gaming tech ecosystem for total peace of mind.</p>
+                    </div>
+                    <div class="info-card p-8 rounded-lg text-center reveal-on-scroll" style="transition-delay: 300ms;">
                         <i class="fas fa-users text-5xl mb-4" style="color:var(--secondary);"></i>
-                        <h4 class="font-bold text-xl text-white">Player Registration</h4>
-                        <p class="text-gray-400 mt-2">Easily manage player sign-ups and view their details.</p>
-                    </div>
-                    <div class="feature-card p-8 rounded-lg text-center reveal-on-scroll" style="transition-delay: 300ms;">
-                        <i class="fas fa-credit-card text-5xl mb-4" style="color:var(--secondary);"></i>
-                        <h4 class="font-bold text-xl text-white">Payment Gateway</h4>
-                        <p class="text-gray-400 mt-2">Securely collect entry fees and manage payouts.</p>
+                        <h4 class="font-bold text-xl text-white">Designed for Gamers</h4>
+                        <p class="text-gray-400 mt-2">Built by gamers, for gamers. We help you focus on the competition, not the chaos.</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="about" class="bg-black bg-opacity-20">
-             <div class="container mx-auto px-6 py-20 text-center reveal-on-scroll">
-                 <h2 class="text-5xl font-extrabold text-white">Ready to <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-purple-500">Level Up?</span></h2>
-                 <p class="mt-4 text-lg text-gray-300 max-w-2xl mx-auto">Join thousands of gamers and organizers on the ultimate esports platform.</p>
+        <section id="final-cta" class="py-20 bg-black bg-opacity-20">
+             <div class="container mx-auto px-6 text-center reveal-on-scroll">
+                 <h2 class="text-5xl font-extrabold text-white">Ready to manage your next tournament <span class="bg-clip-text text-transparent bg-gradient-to-r from-green-400 to-blue-500">like a pro?</span></h2>
+                 <p class="mt-4 text-lg text-gray-300 max-w-2xl mx-auto">Start now with EsportAdmin by Spotwon.</p>
                  <div class="mt-8">
-                      <a href="player-register.php" class="btn-glow inline-block bg-gray-900 text-white font-bold py-4 px-10 rounded-lg text-xl transition-all">
-                        <span class="absolute inset-0 bg-gray-900 rounded-lg z-[-1]"></span>
-                        <span>Get Started Now</span>
+                      <a href="organizer-register.php" class="btn-glow inline-block bg-gray-900 text-white font-bold py-4 px-10 rounded-lg text-xl transition-all">
+                          <span class="absolute inset-0 bg-gray-900 rounded-lg z-[-1]"></span>
+                          <span>Get Started Now</span>
                       </a>
                  </div>
              </div>
         </section>
     </main>
     
-    <button id="support-button" onclick="openModal('supportChatModal')" class="bg-cyan-500 text-white p-4 rounded-full shadow-lg hover:bg-cyan-400 transition-colors transform hover:scale-110">
+    <button id="support-button" onclick="openModal('supportChatModal')" class="bg-green-500 text-black p-4 rounded-full shadow-lg hover:bg-green-400 transition-colors transform hover:scale-110">
         <i class="fas fa-headset text-2xl"></i>
     </button>
         
     <footer class="border-t" style="border-color: var(--border-color);">
         <div class="container mx-auto px-6 py-8 text-center text-gray-400">
-             <p>&copy; 2025 Spotwon. All Rights Reserved.</p>
-             <div class="mt-4 flex justify-center gap-6">
-                 <a href="#" class="text-2xl hover:text-cyan-400 transition-transform hover:scale-125"><i class="fab fa-discord"></i></a>
-                 <a href="#" class="text-2xl hover:text-cyan-400 transition-transform hover:scale-125"><i class="fab fa-twitter"></i></a>
-                 <a href="#" class="text-2xl hover:text-cyan-400 transition-transform hover:scale-125"><i class="fab fa-instagram"></i></a>
+             <p class="mb-4">&copy; 2025 Spotwon. All Rights Reserved.</p>
+             <div class="flex justify-center gap-x-6 gap-y-2 flex-wrap mb-6">
+                <a href="#" class="hover:text-green-400 transition-colors text-sm">About Spotwon</a>
+                <a href="#" class="hover:text-green-400 transition-colors text-sm">Contact & Support</a>
+                <a href="#" class="hover:text-green-400 transition-colors text-sm">Privacy Policy</a>
+                <a href="#" class="hover:text-green-400 transition-colors text-sm">Terms of Service</a>
              </div>
+              <div class="flex justify-center gap-6">
+                   <a href="#" class="text-2xl hover:text-green-400 transition-transform hover:scale-125"><i class="fab fa-discord"></i></a>
+                   <a href="#" class="text-2xl hover:text-green-400 transition-transform hover:scale-125"><i class="fab fa-twitter"></i></a>
+                   <a href="#" class="text-2xl hover:text-green-400 transition-transform hover:scale-125"><i class="fab fa-linkedin"></i></a>
+              </div>
         </div>
     </footer>
 
@@ -303,20 +448,18 @@
         <h3 class="text-xl font-bold mb-1 flex items-center"><i class="fas fa-check-circle mr-2"></i> Success!</h3>
         <p id="successMessage"></p>
     </div>
-
     <div id="loginChoiceModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50 p-4">
         <div class="modal-content rounded-lg shadow-xl w-full max-w-sm m-4">
             <div class="flex justify-between items-center p-4 border-b" style="border-color: var(--border-color);">
-                <h5 class="text-xl font-semibold text-white">Choose Your Path</h5>
+                <h5 class="text-xl font-semibold text-white">Choose Login Type</h5>
                 <button class="close-modal-btn text-gray-400 hover:text-white text-3xl" data-target="loginChoiceModal">&times;</button>
             </div>
             <div class="p-6 text-center space-y-4">
-                <button id="openPlayerLoginBtn" class="w-full bg-cyan-500 text-black font-bold py-3 rounded-lg text-lg hover:bg-cyan-400 transition-colors">Player Login</button>
+                <button id="openPlayerLoginBtn" class="w-full bg-green-500 text-black font-bold py-3 rounded-lg text-lg hover:bg-green-400 transition-colors">Player Login</button>
                 <button id="openOrganizerLoginBtn" class="w-full bg-gray-700 text-white font-bold py-3 rounded-lg text-lg hover:bg-gray-600 transition-colors">Organizer Login</button>
             </div>
         </div>
     </div>
-
     <div id="playerLoginModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50 p-4">
         <div class="modal-content rounded-lg shadow-xl w-full max-w-md m-4">
             <div class="flex justify-between items-center p-4 border-b" style="border-color: var(--border-color);">
@@ -330,14 +473,13 @@
                         <input type="text" id="p_login_input" name="login_input" placeholder="Username / Email" required class="modal-input w-full text-white rounded-lg px-4 py-3">
                         <input type="password" id="p_login_password" name="password" placeholder="Password" required class="modal-input w-full text-white rounded-lg px-4 py-3">
                     </div>
-                    <button type="submit" class="w-full mt-6 px-4 py-3 bg-cyan-500 text-black font-semibold rounded-lg hover:bg-cyan-400 transition-colors">Login</button>
-                    <p class="text-center text-sm text-gray-400 mt-4">Don't have an Account? <a href="player-register.php" class="text-cyan-400 hover:underline">Register</a></p>
+                    <button type="submit" class="w-full mt-6 px-4 py-3 bg-green-500 text-black font-semibold rounded-lg hover:bg-green-400 transition-colors">Login</button>
+                    <p class="text-center text-sm text-gray-400 mt-4">Don't have an Account? <a href="player-register.php" class="text-green-400 hover:underline">Register</a></p>
                     <p id="p_login_error" class="text-red-400 text-center mt-3 text-sm"></p>
                 </form>
             </div>
         </div>
     </div>
-
     <div id="organizerLoginModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50 p-4">
         <div class="modal-content rounded-lg shadow-xl w-full max-w-md m-4">
              <div class="flex justify-between items-center p-4 border-b" style="border-color: var(--border-color);">
@@ -351,14 +493,13 @@
                         <input type="email" id="o_login_email" name="login_input" placeholder="Contact Person Email" required class="modal-input w-full text-white rounded-lg px-4 py-3">
                         <input type="password" id="o_login_password" name="password" placeholder="Password" required class="modal-input w-full text-white rounded-lg px-4 py-3">
                     </div>
-                    <button type="submit" class="w-full mt-6 px-4 py-3 bg-cyan-500 text-black font-semibold rounded-lg hover:bg-cyan-400 transition-colors">Login</button>
-                    <p class="text-center text-sm text-gray-400 mt-4">Don't have a Club Account? <a href="organizer-register.php" class="text-cyan-400 hover:underline">Register</a></p>
+                    <button type="submit" class="w-full mt-6 px-4 py-3 bg-green-500 text-black font-semibold rounded-lg hover:bg-green-400 transition-colors">Login</button>
+                    <p class="text-center text-sm text-gray-400 mt-4">Don't have a Club Account? <a href="organizer-register.php" class="text-green-400 hover:underline">Register</a></p>
                     <p id="o_login_error" class="text-red-400 text-center mt-3 text-sm"></p>
                 </form>
             </div>
         </div>
     </div>
-
     <div id="supportChatModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50 p-4">
         <div class="modal-content rounded-lg shadow-xl w-full max-w-lg h-full max-h-[90vh] flex flex-col m-4">
             <div class="flex justify-between items-center p-4 border-b" style="border-color: var(--border-color);">
@@ -382,7 +523,7 @@
                             <i class="fas fa-paperclip mr-2"></i> <span id="file-label-text">Attach Image</span>
                             <input type="file" id="image_upload" name="image" accept="image/*" class="hidden">
                         </label>
-                        <button type="submit" class="bg-cyan-500 text-black font-semibold py-2 px-5 rounded-lg hover:bg-cyan-400 transition-colors">
+                        <button type="submit" class="bg-green-500 text-black font-semibold py-2 px-5 rounded-lg hover:bg-green-400 transition-colors">
                             <i class="fas fa-paper-plane mr-1"></i> Send
                         </button>
                     </div>
@@ -393,137 +534,208 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        // Text is now explicitly split with a <br> tag for consistent line breaks
-        const titleText = "Your Gateway <br>to Competitive <br>Gaming";
+        const titleText = "Manage. Organize. <br>Dominate the Game.";
         const titleElement = document.getElementById('hero-title');
         
         if (titleElement) {
-            titleElement.innerHTML = ''; // Clear existing content
-            let charDelay = 0; // Use a single counter for character delay
-            
-            // Split the main string into lines based on the <br> tag
+            titleElement.innerHTML = ''; 
+            let charDelay = 0;
             const lines = titleText.split('<br>');
-
             lines.forEach((line, index) => {
-                // Animate each character in the current line
                 line.split('').forEach(char => {
                     const span = document.createElement('span');
-                    span.textContent = char === ' ' ? '\u00A0' : char; // Use non-breaking space
+                    span.textContent = char === ' ' ? '\u00A0' : char;
                     span.style.animationDelay = `${charDelay * 0.05}s`;
                     titleElement.appendChild(span);
                     charDelay++;
                 });
-
-                // Add a <br> element after each line except the last one
                 if (index < lines.length - 1) {
                     titleElement.appendChild(document.createElement('br'));
                 }
             });
         }
-    });
+        
+        // --- NEW: Hero Section Enhancements ---
+        const heroSection = document.querySelector('.hero-bg');
+        const heroContent = document.getElementById('hero-content');
+        if (heroSection && heroContent) {
+            heroSection.addEventListener('mousemove', (e) => {
+                const { clientX, clientY } = e;
+                const { offsetWidth, offsetHeight } = heroSection;
+                const xPos = (clientX / offsetWidth - 0.5) * 2;
+                const yPos = (clientY / offsetHeight - 0.5) * 2;
+                heroContent.style.transform = `translate(${xPos * 10}px, ${yPos * 8}px)`;
+            });
+        }
+        const particleContainer = document.getElementById('hero-particles');
+        if (particleContainer) {
+            for (let i = 0; i < 20; i++) {
+                let span = document.createElement('span');
+                const size = Math.random() * 8 + 2;
+                span.style.width = `${size}px`; span.style.height = `${size}px`;
+                span.style.left = `${Math.random() * 100}%`;
+                span.style.animationDuration = `${Math.random() * 10 + 10}s`;
+                span.style.animationDelay = `${Math.random() * 5}s`;
+                particleContainer.appendChild(span);
+            }
+        }
 
-    const scrollObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) { entry.target.classList.add('revealed'); }
+        const stepsData = [
+            { icon: 'fa-plus-circle', title: "Create Tournament", description: "Customize your event format, entry rules, prize pools, and registration details in just a few clicks." },
+            { icon: 'fa-cogs', title: "Manage Dashboard", description: "Oversee teams, generate schedules, and update results with a powerful and intuitive admin dashboard." },
+            { icon: 'fa-chart-line', title: "Track & Analyze", description: "Monitor real-time scores, view player statistics, and display live leaderboards for your audience." }
+        ];
+        
+        const stepsContainer = document.getElementById('process-steps-container');
+        const cardsContainer = document.getElementById('process-cards-container');
+        const processSection = document.getElementById('process');
+        
+        let allSteps, allLines, allCards;
+        let animationTimeout = null;
+
+        stepsContainer.innerHTML = '';
+        cardsContainer.innerHTML = '';
+        stepsData.forEach((step, index) => {
+            stepsContainer.innerHTML += `
+                <div class="process-step flex-shrink-0 text-center relative w-16">
+                    <div class="process-step-circle w-16 h-16 rounded-full flex items-center justify-center relative z-10">
+                        <i class="fas ${step.icon} text-3xl"></i>
+                    </div>
+                </div>
+                ${index < stepsData.length - 1 ? `
+                <div class="process-line flex-grow h-1 bg-gray-700 mt-8 relative">
+                    <div class="process-line-progress absolute h-full top-0 left-0"></div>
+                </div>` : ''}
+            `;
+            cardsContainer.innerHTML += `
+                <div class="process-card text-center">
+                    <div class="process-card-content p-6 rounded-xl h-full">
+                        <h3 class="font-bold text-xl mb-3 text-white">${step.title}</h3>
+                        <p class="text-gray-400 text-sm">${step.description}</p>
+                    </div>
+                </div>
+            `;
         });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal-on-scroll').forEach(el => { scrollObserver.observe(el); });
+        
+        allSteps = stepsContainer.querySelectorAll('.process-step');
+        allLines = stepsContainer.querySelectorAll('.process-line-progress');
+        allCards = cardsContainer.querySelectorAll('.process-card');
 
-    // --- All other scripts for modals and forms remain unchanged ---
-    const successPopup = document.getElementById('successPopup');
-    const successMessageElement = document.getElementById('successMessage');
-    const showSuccessPopup = (message) => {
-        successMessageElement.textContent = message;
-        successPopup.style.display = 'block';
-        setTimeout(() => { successPopup.style.display = 'none'; }, 4000);
-    };
-    
-    const loginChoiceModal = document.getElementById('loginChoiceModal');
-    const playerLoginModal = document.getElementById('playerLoginModal');
-    const supportChatForm = document.getElementById('supportChatForm');
-    const organizerLoginModal = document.getElementById('organizerLoginModal');
-    const supportChatModal = document.getElementById('supportChatModal');
-    const allCloseButtons = document.querySelectorAll('.close-modal-btn');
-    const openLoginChoiceModalBtn = document.getElementById('openLoginChoiceModal');
-    const openPlayerLoginBtn = document.getElementById('openPlayerLoginBtn');
-    const openOrganizerLoginBtn = document.getElementById('openOrganizerLoginBtn');
-    
-    const getAllModals = () => [loginChoiceModal, playerLoginModal, organizerLoginModal, supportChatModal];
+        const runAnimationSequence = () => {
+            allSteps.forEach(s => s.classList.remove('active'));
+            allLines.forEach(l => l.classList.remove('active'));
+            allCards.forEach(c => c.classList.remove('active'));
+            clearTimeout(animationTimeout);
+            setTimeout(() => { allSteps[0].classList.add('active'); allCards[0].classList.add('active'); }, 100);
+            setTimeout(() => { allLines[0].classList.add('active'); }, 1100);
+            setTimeout(() => { allSteps[1].classList.add('active'); allCards[1].classList.add('active'); }, 2100);
+            setTimeout(() => { allLines[1].classList.add('active'); }, 3100);
+            setTimeout(() => { allSteps[2].classList.add('active'); allCards[2].classList.add('active'); }, 4100);
+            animationTimeout = setTimeout(runAnimationSequence, 6000);
+        };
 
-    const openModal = (modalId) => {
-        closeAllModals();
-        const modal = document.getElementById(modalId);
-        if (modal) { modal.classList.remove('hidden'); }
-    };
+        const stopAnimation = () => { clearTimeout(animationTimeout); animationTimeout = null; };
+        
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) { if (!animationTimeout) runAnimationSequence(); } 
+            else { stopAnimation(); }
+        }, { threshold: 0.4 });
+        
+        if (processSection) { observer.observe(processSection); }
 
-    const closeAllModals = () => { getAllModals().forEach(modal => modal.classList.add('hidden')); };
-    
-    allCloseButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            const targetId = button.getAttribute('data-target');
-            document.getElementById(targetId)?.classList.add('hidden');
+        const scrollObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('revealed'); } });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal-on-scroll').forEach(el => { scrollObserver.observe(el); });
+
+        const successPopup = document.getElementById('successPopup');
+        const successMessageElement = document.getElementById('successMessage');
+        const showSuccessPopup = (message) => {
+            successMessageElement.textContent = message;
+            successPopup.style.display = 'block';
+            setTimeout(() => { successPopup.style.display = 'none'; }, 4000);
+        };
+        
+        const loginChoiceModal = document.getElementById('loginChoiceModal');
+        const playerLoginModal = document.getElementById('playerLoginModal');
+        const supportChatForm = document.getElementById('supportChatForm');
+        const organizerLoginModal = document.getElementById('organizerLoginModal');
+        const supportChatModal = document.getElementById('supportChatModal');
+        const allCloseButtons = document.querySelectorAll('.close-modal-btn');
+        const openLoginChoiceModalBtn = document.getElementById('openLoginChoiceModal');
+        const openPlayerLoginBtn = document.getElementById('openPlayerLoginBtn');
+        const openOrganizerLoginBtn = document.getElementById('openOrganizerLoginBtn');
+        
+        const getAllModals = () => [loginChoiceModal, playerLoginModal, organizerLoginModal, supportChatModal];
+        const openModal = (modalId) => {
+            closeAllModals();
+            const modal = document.getElementById(modalId);
+            if (modal) { modal.classList.remove('hidden'); }
+        };
+        const closeAllModals = () => { getAllModals().forEach(modal => modal && modal.classList.add('hidden')); };
+        allCloseButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const targetId = button.getAttribute('data-target');
+                document.getElementById(targetId)?.classList.add('hidden');
+            });
         });
-    });
-
-    window.addEventListener('click', (event) => {
-        getAllModals().forEach(modal => { if (event.target === modal) { closeAllModals(); } });
-    });
-
-    openLoginChoiceModalBtn.addEventListener('click', () => openModal('loginChoiceModal'));
-    openPlayerLoginBtn.addEventListener('click', () => openModal('playerLoginModal'));
-    openOrganizerLoginBtn.addEventListener('click', () => openModal('organizerLoginModal'));
-
-    document.getElementById('image_upload')?.addEventListener('change', function(e) {
-        const label = document.getElementById('file-label-text');
-        label.textContent = this.files.length > 0 ? `File: ${this.files[0].name}` : `Attach Image`;
-    });
-
-    supportChatForm?.addEventListener('submit', function(event) {
-        event.preventDefault();
-        const formData = new FormData(supportChatForm);
-        const formButton = supportChatForm.querySelector('button[type="submit"]');
-        formButton.disabled = true;
-        formButton.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1"></i> Sending...';
-        fetch('submit_support_ticket.php', { method: 'POST', body: formData })
-        .then(response => response.ok ? response.json() : response.json().then(err => Promise.reject(err)))
-        .then(data => {
-            if (data.success) {
-                supportChatModal.classList.add('hidden');
-                showSuccessPopup(data.message);
-                supportChatForm.reset();
-                document.getElementById('file-label-text').textContent = 'Attach Image';
-            } else { alert('Submission Failed: ' + data.message); }
-        })
-        .catch(error => { console.error('Support Submission Error:', error); alert('An error occurred: ' + (error.message || 'Unknown error')); })
-        .finally(() => {
-            formButton.disabled = false;
-            formButton.innerHTML = '<i class="fas fa-paper-plane mr-1"></i> Send';
+        window.addEventListener('click', (event) => {
+            getAllModals().forEach(modal => { if (event.target === modal) { closeAllModals(); } });
         });
-    });
+        openLoginChoiceModalBtn.addEventListener('click', (e) => { e.preventDefault(); openModal('loginChoiceModal'); });
+        openPlayerLoginBtn.addEventListener('click', () => openModal('playerLoginModal'));
+        openOrganizerLoginBtn.addEventListener('click', () => openModal('organizerLoginModal'));
 
-    const playerLoginForm = document.getElementById('playerLoginForm');
-    const organizerLoginForm = document.getElementById('organizerLoginForm');
-    const playerLoginError = document.getElementById('p_login_error');
-    const organizerLoginError = document.getElementById('o_login_error');
-
-    const handleLogin = (form, errorElement) => {
-        if (!form) return;
-        form.addEventListener('submit', function(event) {
+        document.getElementById('image_upload')?.addEventListener('change', function(e) {
+            const label = document.getElementById('file-label-text');
+            label.textContent = this.files.length > 0 ? `File: ${this.files[0].name}` : `Attach Image`;
+        });
+        supportChatForm?.addEventListener('submit', function(event) {
             event.preventDefault();
-            errorElement.textContent = ''; 
-            const formData = new FormData(form);
-            fetch('login_user.php', { method: 'POST', body: formData })
-            .then(response => {
-                if (!response.ok) throw new Error('HTTP Error: ' + response.status);
-                return response.text().then(text => { try { return JSON.parse(text); } catch (e) { console.error('JSON Parse Failed:', text); throw new Error('Invalid server response.'); } });
+            const formData = new FormData(supportChatForm);
+            const formButton = supportChatForm.querySelector('button[type="submit"]');
+            formButton.disabled = true;
+            formButton.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1"></i> Sending...';
+            fetch('submit_support_ticket.php', { method: 'POST', body: formData })
+            .then(response => response.ok ? response.json() : response.json().then(err => Promise.reject(err)))
+            .then(data => {
+                if (data.success) {
+                    closeAllModals();
+                    showSuccessPopup(data.message || 'Your message has been sent!');
+                    supportChatForm.reset();
+                    document.getElementById('file-label-text').textContent = 'Attach Image';
+                } else { alert('Submission Failed: ' + data.message); }
             })
-            .then(data => { data.success ? window.location.href = data.redirect : errorElement.textContent = data.message; })
-            .catch(error => { errorElement.textContent = 'A server error occurred.'; console.error('Fetch Error:', error); });
+            .catch(error => { console.error('Support Submission Error:', error); alert('An error occurred: ' + (error.message || 'Unknown error')); })
+            .finally(() => {
+                formButton.disabled = false;
+                formButton.innerHTML = '<i class="fas fa-paper-plane mr-1"></i> Send';
+            });
         });
-    };
 
-    handleLogin(playerLoginForm, playerLoginError);
-    handleLogin(organizerLoginForm, organizerLoginError);
+        const playerLoginForm = document.getElementById('playerLoginForm');
+        const organizerLoginForm = document.getElementById('organizerLoginForm');
+        const playerLoginError = document.getElementById('p_login_error');
+        const organizerLoginError = document.getElementById('o_login_error');
+
+        const handleLogin = (form, errorElement) => {
+            if (!form) return;
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+                errorElement.textContent = ''; 
+                const formData = new FormData(form);
+                fetch('login_user.php', { method: 'POST', body: formData })
+                .then(response => {
+                    if (!response.ok) throw new Error('HTTP Error: ' + response.status);
+                    return response.text().then(text => { try { return JSON.parse(text); } catch (e) { console.error('JSON Parse Failed:', text); throw new Error('Invalid server response.'); } });
+                })
+                .then(data => { data.success ? window.location.href = data.redirect : errorElement.textContent = data.message; })
+                .catch(error => { errorElement.textContent = 'A server error occurred.'; console.error('Fetch Error:', error); });
+            });
+        };
+        handleLogin(playerLoginForm, playerLoginError);
+        handleLogin(organizerLoginForm, organizerLoginError);
+    });
 </script>
 </body>
 </html>
